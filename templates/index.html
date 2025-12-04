@@ -4,212 +4,564 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal Search Dashboard</title>
+    <title>Owner Lookup MVP</title>
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 40px 20px;
         }
 
         .container {
-            border: 1px solid #ccc;
-            padding: 20px;
-            border-radius: 8px;
+            max-width: 900px;
+            margin: 0 auto;
         }
 
-        input,
-        select,
-        button {
-            padding: 10px;
-            margin: 5px 0;
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        input {
             width: 100%;
-            box-sizing: border-box;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        input::placeholder {
+            color: #666;
         }
 
         button {
-            background-color: #007bff;
-            color: white;
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
             border: none;
+            border-radius: 10px;
             cursor: pointer;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #000;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         button:hover {
-            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
         }
 
-        #result {
-            margin-top: 20px;
-            white-space: pre-wrap;
-            background: #f4f4f4;
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .badge {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section h3 {
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 .icon {
+            font-size: 1.3rem;
+        }
+
+        .person-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 3px solid #00d9ff;
+        }
+
+        .person-card.owner {
+            border-left-color: #00ff88;
+        }
+
+        .person-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .person-title {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .person-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .detail-icon {
+            color: #00d9ff;
+            font-size: 1rem;
+            min-width: 20px;
+        }
+
+        .detail-text {
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background: rgba(255, 77, 77, 0.1);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            color: #ff6b6b;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .no-data {
+            color: #666;
+            font-style: italic;
             padding: 10px;
-            border-radius: 4px;
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>Universal Search</h1>
-        <form id="searchForm">
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" required placeholder="e.g. John Doe or Acme Corp">
+        <h1>🔍 Owner Lookup MVP</h1>
+        <p class="subtitle">Find owners, executives, and associates for any business</p>
 
-            <label for="entity_type">Type:</label>
-            <select id="entity_type" name="entity_type">
-                <option value="person">Person</option>
-                <option value="business">Business</option>
-            </select>
+        <div class="search-box">
+            <form id="searchForm">
+                <label for="business_name">Business Name</label>
+                <input type="text" id="business_name" name="business_name" required
+                    placeholder="e.g. Apple, Goldman Sachs, Nike...">
+                <button type="submit" id="submitBtn">🔎 Find Owners & Associates</button>
+            </form>
+        </div>
 
-            <label for="owner_name">Owner Name (Optional):</label>
-            <input type="text" id="owner_name" name="owner_name" placeholder="e.g. Jane Smith">
+        <!-- CSV IMPORT SECTION -->
+        <div class="search-box" style="border-color: rgba(0, 255, 136, 0.3);">
+            <h2 style="margin-bottom: 15px; font-size: 1.3rem;">
+                📁 Or Import A-Leads CSV Export
+            </h2>
+            <p style="color: #888; margin-bottom: 20px; font-size: 0.9rem;">
+                Export your search from A-Leads web portal → Upload CSV here → Get full contact data with phones &
+                emails
+            </p>
 
-            <button type="submit">Search ($0.50)</button>
-        </form>
-        <div id="result"></div>
+            <div id="dropZone" style="
+                border: 2px dashed rgba(0, 255, 136, 0.3);
+                border-radius: 10px;
+                padding: 40px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.3s;
+                margin-bottom: 15px;
+            ">
+                <div style="font-size: 2rem; margin-bottom: 10px;">📤</div>
+                <p style="color: #aaa;">Drag & drop your CSV file here, or click to browse</p>
+                <input type="file" id="csvFile" accept=".csv" style="display: none;">
+            </div>
 
-        <hr style="margin: 40px 0;">
+            <button type="button" id="uploadBtn" style="background: linear-gradient(90deg, #00ff88, #00d9ff);" disabled>
+                ⬆️ Upload & Import CSV
+            </button>
+        </div>
 
-        <h1>$0 Phone Lookup MVP</h1>
-        <p><i>Uses Data Axle API (Free Tier) with Buzzfile Fallback</i></p>
-        <form id="mvpForm">
-            <label for="business_name">Business Name:</label>
-            <input type="text" id="business_name" name="business_name" required placeholder="e.g. Pizza Hut">
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Searching for contacts... This may take a moment.</p>
+        </div>
 
-            <label for="ein">EIN (Optional):</label>
-            <input type="text" id="ein" name="ein" placeholder="e.g. 12-3456789">
+        <div id="error" class="error" style="display: none;"></div>
 
-            <button type="submit" style="background-color: #28a745;">Lookup Phone & Address ($0)</button>
-        </form>
-        <div id="mvpResult"
-            style="margin-top: 20px; white-space: pre-wrap; background: #e8f5e9; padding: 10px; border-radius: 4px;">
+        <div id="results" class="results">
+            <div class="results-header">
+                <h2 id="resultsTitle">Results</h2>
+                <div style="display: flex; gap: 10px;">
+                    <span class="badge" id="totalBadge">0 contacts found</span>
+                    <span class="badge" id="enrichBadge" style="display: none;">✨ AI Enriched</span>
+                </div>
+            </div>
+
+            <!-- OWNERS SECTION -->
+            <div class="section">
+                <h3><span class="icon">👑</span> Owners & Executives</h3>
+                <div id="ownersContainer">
+                    <p class="no-data">No owners found</p>
+                </div>
+            </div>
+
+            <!-- ASSOCIATES SECTION -->
+            <div class="section">
+                <h3><span class="icon">👥</span> Associates</h3>
+                <div id="associatesContainer">
+                    <p class="no-data">No associates found</p>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        let currentCanonId = null;
+        const form = document.getElementById('searchForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const results = document.getElementById('results');
 
-        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+        // CSV Upload elements
+        const dropZone = document.getElementById('dropZone');
+        const csvFile = document.getElementById('csvFile');
+        const uploadBtn = document.getElementById('uploadBtn');
+        let selectedFile = null;
+
+        // Drag and drop handling
+        dropZone.addEventListener('click', () => csvFile.click());
+
+        dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
-            const resultDiv = document.getElementById('result');
-            resultDiv.textContent = 'Searching...';
+            dropZone.style.borderColor = '#00ff88';
+            dropZone.style.background = 'rgba(0, 255, 136, 0.1)';
+        });
 
-            const formData = new FormData(e.target);
-            const data = {
-                name: formData.get('name'),
-                entity_type: formData.get('entity_type'),
-                owner_name: formData.get('owner_name')
-            };
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = 'rgba(0, 255, 136, 0.3)';
+            dropZone.style.background = 'transparent';
+        });
 
-            try {
-                const response = await fetch('/api/universal-search', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(data)
-                });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'rgba(0, 255, 136, 0.3)';
+            dropZone.style.background = 'transparent';
 
-                const result = await response.json();
-                currentCanonId = result.canon_id;
-                resultDiv.textContent = JSON.stringify(result, null, 2);
-
-                // Auto-fetch results after 5 seconds
-                setTimeout(() => fetchResults(), 5000);
-            } catch (error) {
-                resultDiv.textContent = 'Error: ' + error.message;
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.toLowerCase().endsWith('.csv')) {
+                selectFile(file);
+            } else {
+                alert('Please drop a CSV file');
             }
         });
 
-        async function fetchResults() {
-            if (!currentCanonId) return;
-
-            const resultDiv = document.getElementById('result');
-            try {
-                const response = await fetch(`/api/results/${currentCanonId}`);
-                const data = await response.json();
-
-                // Format the output nicely
-                let output = `STATUS: ${data.status}\n\n`;
-                output += `OWNER: ${data.owner_info?.name || 'N/A'}\n\n`;
-                output += `BUSINESS: ${data.business_info?.name || 'N/A'}\n`;
-                output += `ADDRESS: ${data.business_info?.address || 'N/A'}\n`;
-                output += `PHONE: ${data.business_info?.phone || 'N/A'}\n\n`;
-
-                if (data.relatives && data.relatives.length > 0) {
-                    output += `RELATIVES/ASSOCIATES (${data.relatives.length}):\n`;
-                    data.relatives.slice(0, 10).forEach((rel, i) => {
-                        output += `\n${i + 1}. ${rel.member_full_name || 'N/A'}\n`;
-                        output += `   Company: ${rel.company_name || 'N/A'}\n`;
-                        output += `   Title: ${rel.job_title || 'N/A'}\n`;
-                        output += `   Location: ${rel.member_location_raw_address || rel.hq_location || 'N/A'}\n`;
-                    });
-                    if (data.relatives.length > 10) {
-                        output += `\n... and ${data.relatives.length - 10} more`;
-                    }
-                } else {
-                    output += 'No relatives/associates found yet...';
-                }
-
-                resultDiv.textContent = output;
-
-                // Keep polling if still enriching
-                if (data.status === 'enriching') {
-                    setTimeout(() => fetchResults(), 3000);
-                }
-            } catch (error) {
-                console.error('Error fetching results:', error);
+        csvFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                selectFile(e.target.files[0]);
             }
+        });
+
+        function selectFile(file) {
+            selectedFile = file;
+            dropZone.innerHTML = `
+                <div style="font-size: 2rem; margin-bottom: 10px;">✅</div>
+                <p style="color: #00ff88; font-weight: 600;">${file.name}</p>
+                <p style="color: #888; font-size: 0.85rem;">${(file.size / 1024).toFixed(1)} KB - Click to change</p>
+            `;
+            uploadBtn.disabled = false;
         }
 
-        // MVP Form Handler
-        document.getElementById('mvpForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const resultDiv = document.getElementById('mvpResult');
-            resultDiv.textContent = 'Looking up... (Checking API, then Fallback)';
+        uploadBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
 
-            const formData = new FormData(e.target);
-            const data = {
-                business_name: formData.get('business_name'),
-                ein: formData.get('ein') || null
-            };
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Importing...';
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+            results.classList.remove('active');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const response = await fetch('/api/import-csv', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Import failed');
+                }
+
+                // Transform CSV response to match display format
+                displayResults({
+                    business_name: data.company_name || 'Imported Contacts',
+                    owners: data.owners,
+                    associates: data.associates,
+                    total_contacts_found: data.total_imported,
+                    enrichment_status: 'none'
+                });
+
+                // Show success message
+                const successBadge = document.getElementById('enrichBadge');
+                successBadge.textContent = '📁 From CSV';
+                successBadge.style.display = 'inline-block';
+                successBadge.style.background = 'rgba(0, 255, 136, 0.2)';
+                successBadge.style.color = '#00ff88';
+
+            } catch (error) {
+                errorDiv.textContent = '❌ ' + error.message;
+                errorDiv.style.display = 'block';
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '⬆️ Upload & Import CSV';
+                loading.style.display = 'none';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const businessName = document.getElementById('business_name').value.trim();
+            if (!businessName) return;
+
+            // UI state
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+            results.classList.remove('active');
 
             try {
                 const response = await fetch('/api/phone-lookup-mvp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
+                    body: JSON.stringify({ business_name: businessName })
                 });
 
-                const result = await response.json();
+                const data = await response.json();
 
                 if (!response.ok) {
-                    resultDiv.textContent = `Error: ${result.detail || 'Unknown error'}`;
-                    return;
+                    throw new Error(data.detail || 'Unknown error');
                 }
 
-                let output = "--- FOUND RESULTS ---\n\n";
-                output += `BUSINESS PHONE: ${result.business_phone}\n`;
-                output += `BUSINESS ADDRESS: ${result.business_address}\n\n`;
-                output += `OWNER PHONE: ${result.owner_phone}\n`;
-                output += `OWNER ADDRESS: ${result.owner_address}\n\n`;
-
-                if (result.associates && result.associates.length > 0) {
-                    output += `ASSOCIATES (${result.associates.length}):\n`;
-                    result.associates.forEach(a => {
-                        output += `- ${a.name} (${a.relationship})\n`;
-                    });
-                } else {
-                    output += "No associates found.";
-                }
-
-                resultDiv.textContent = output;
+                displayResults(data);
 
             } catch (error) {
-                resultDiv.textContent = 'Error: ' + error.message;
+                errorDiv.textContent = '❌ ' + error.message;
+                errorDiv.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
             }
         });
+
+        function displayResults(data) {
+            // Update header
+            document.getElementById('resultsTitle').textContent = data.business_name;
+            document.getElementById('totalBadge').textContent = `${data.total_contacts_found} contacts found`;
+
+            // Show enrichment status
+            const enrichBadge = document.getElementById('enrichBadge');
+            if (data.enrichment_status === 'complete') {
+                enrichBadge.textContent = '✨ AI Enriched';
+                enrichBadge.style.display = 'inline-block';
+                enrichBadge.style.background = 'rgba(255, 215, 0, 0.2)';
+                enrichBadge.style.color = '#ffd700';
+            } else if (data.enrichment_status === 'partial') {
+                enrichBadge.textContent = '⚡ Partially Enriched';
+                enrichBadge.style.display = 'inline-block';
+            } else {
+                enrichBadge.style.display = 'none';
+            }
+
+            // Render owners
+            const ownersContainer = document.getElementById('ownersContainer');
+            if (data.owners && data.owners.length > 0) {
+                ownersContainer.innerHTML = data.owners.map(person => renderPersonCard(person, true)).join('');
+            } else {
+                ownersContainer.innerHTML = '<p class="no-data">No owners identified</p>';
+            }
+
+            // Render associates
+            const associatesContainer = document.getElementById('associatesContainer');
+            if (data.associates && data.associates.length > 0) {
+                associatesContainer.innerHTML = data.associates.map(person => renderPersonCard(person, false)).join('');
+            } else {
+                associatesContainer.innerHTML = '<p class="no-data">No associates found</p>';
+            }
+
+            results.classList.add('active');
+        }
+
+        function renderPersonCard(person, isOwner) {
+            const details = [];
+
+            if (person.phone) {
+                details.push(`
+                    <div class="detail-item">
+                        <span class="detail-icon">📞</span>
+                        <div>
+                            <div class="detail-text">${person.phone}</div>
+                            <div class="detail-label">Phone</div>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (person.address) {
+                details.push(`
+                    <div class="detail-item">
+                        <span class="detail-icon">📍</span>
+                        <div>
+                            <div class="detail-text">${person.address}</div>
+                            <div class="detail-label">Location</div>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (person.email) {
+                details.push(`
+                    <div class="detail-item">
+                        <span class="detail-icon">✉️</span>
+                        <div>
+                            <div class="detail-text">${person.email}</div>
+                            <div class="detail-label">Email</div>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (person.linkedin) {
+                details.push(`
+                    <div class="detail-item">
+                        <span class="detail-icon">🔗</span>
+                        <div>
+                            <div class="detail-text"><a href="${person.linkedin}" target="_blank" style="color: #00d9ff;">LinkedIn Profile</a></div>
+                            <div class="detail-label">LinkedIn</div>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (details.length === 0) {
+                details.push('<p class="no-data" style="margin: 0;">No contact details available</p>');
+            }
+
+            return `
+                <div class="person-card ${isOwner ? 'owner' : ''}">
+                    <div class="person-name">
+                        ${person.name}
+                        ${person.enriched ? '<span style="margin-left: 8px; font-size: 0.75rem; background: rgba(255, 215, 0, 0.2); color: #ffd700; padding: 2px 8px; border-radius: 10px;">✨ Enriched</span>' : ''}
+                    </div>
+                    <div class="person-title">${person.title}</div>
+                    <div class="person-details">
+                        ${details.join('')}
+                    </div>
+                </div>
+            `;
+        }
     </script>
 </body>
 

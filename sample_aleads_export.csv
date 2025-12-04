@@ -1,0 +1,9 @@
+full_name,job_title,email,phone,linkedin_url,company_name,city,state,seniority
+John Doe,CEO,john.doe@acme.com,+1-555-123-4567,https://linkedin.com/in/johndoe,Acme Corp,New York,NY,c_suite
+Jane Smith,CFO,jane.smith@acme.com,+1-555-234-5678,https://linkedin.com/in/janesmith,Acme Corp,New York,NY,c_suite
+Mike Johnson,President,mike.j@acme.com,+1-555-345-6789,https://linkedin.com/in/mikejohnson,Acme Corp,Boston,MA,c_suite
+Sarah Williams,VP Sales,sarah.w@acme.com,+1-555-456-7890,https://linkedin.com/in/sarahw,Acme Corp,Chicago,IL,vp
+Robert Brown,Director of Engineering,robert.b@acme.com,+1-555-567-8901,https://linkedin.com/in/robertb,Acme Corp,San Francisco,CA,director
+Emily Davis,Marketing Manager,emily.d@acme.com,+1-555-678-9012,https://linkedin.com/in/emilyd,Acme Corp,Los Angeles,CA,manager
+David Wilson,Sales Manager,david.w@acme.com,+1-555-789-0123,https://linkedin.com/in/davidw,Acme Corp,Miami,FL,manager
+Lisa Anderson,HR Director,lisa.a@acme.com,+1-555-890-1234,https://linkedin.com/in/lisaa,Acme Corp,Seattle,WA,director
